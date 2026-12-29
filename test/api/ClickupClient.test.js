@@ -39,8 +39,6 @@ describe("ClickupClient", () => {
           start: now - 2700000,
           duration: 2700000,
           tid: "869evjuqg",
-          billable: true,
-          description: "Testing",
         }),
       },
     )

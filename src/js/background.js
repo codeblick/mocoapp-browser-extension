@@ -157,6 +157,20 @@ onMessage("track", async (_message) => {
   }
 })
 
+// The booking runs in the content script to use the Redmine session of the user
+onMessage("trackRedmine", async (message) => {
+  try {
+    const tab = await getCurrentTab()
+    return await sendMessage("redmineTrack", message.data, `content-script@${tab.id}`)
+  } catch (err) {
+    console.error("MOCOAPP_BROWSER_EXTENSION", err)
+    return {
+      ok: false,
+      error: err?.message || "Redmine-Zeitbuchung fehlgeschlagen.",
+    }
+  }
+})
+
 async function getActiveTaskId() {
   const tab = await getCurrentTab()
 
