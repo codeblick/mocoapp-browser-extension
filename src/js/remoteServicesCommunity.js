@@ -202,13 +202,12 @@ export default {
   // redmine service config provided by zeroseven (@pdaether)
   redmine: {
     name: "redmine",
-    host: "", // No central cloud hosting, so no host by default
-    urlPatterns: [":host:/issues/:id"],
-    description: (document, _service, { title }) => {
-      const issueIdMatch = window.location.href.match(/\/issues\/(\d+)(\?.*)?$/)
-      const issueId = issueIdMatch ? issueIdMatch[1] : null
-      const issueTitle = document.querySelector(".subject>div>h3")?.textContent?.trim() || title
-      return issueId ? `${issueId}: ${issueTitle}` : issueTitle
+    // No central cloud hosting, defaults to the FNZ instance hosted by codeblick
+    host: "https://redmine-fnz.cob-staging.de",
+    urlPatterns: [":host:/issues/:id", ":host:/issues/:id#*"],
+    description: (document, _service, { id }) => {
+      const issueTitle = document.querySelector(".subject>div>h3")?.textContent?.trim()
+      return issueTitle ? `${id}: ${issueTitle}` : id
     },
     projectId: (document) => projectIdentifierBySelector(".current-project")(document),
     allowHostOverride: true,

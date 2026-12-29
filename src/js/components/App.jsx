@@ -24,6 +24,7 @@ import Header from "./shared/Header"
 import TimeInputParser from "utils/TimeInputParser"
 import { createFocusTrap } from "focus-trap"
 import { Clickup } from "../utils/clickup"
+import { Redmine } from "../utils/redmine"
 
 class App extends Component {
   constructor(props) {
@@ -166,11 +167,27 @@ class App extends Component {
           throw new Error(result?.error || "ClickUp-Zeitbuchung fehlgeschlagen.")
         }
       }
+
+      if (this.changesetWithDefaults.remote_service == "redmine") {
+        const activity = extractAndSetTag(this.changesetWithDefaults)
+        const result = await new Redmine().track({
+          issueId: activity.remote_id,
+          seconds: activity.seconds,
+          date: activity.date,
+          // The ticket title is already visible in Redmine
+          comments: activity.description.replace(service?.description || "", ""),
+          activityName: activity.type,
+        })
+
+        if (!result?.ok) {
+          throw new Error(result?.error || "Redmine-Zeitbuchung fehlgeschlagen.")
+        }
+      }
     } catch (error) {
       this.setState((prev) => ({
         ...prev,
         formErrors: {
-          description: [error?.message || "ClickUp-Zeitbuchung fehlgeschlagen."],
+          description: [error?.message || "Zeitbuchung fehlgeschlagen."],
         },
       }))
       return

@@ -6,6 +6,7 @@ import { createServiceFinder } from "utils/urlMatcher"
 import remoteServices from "./remoteServices"
 import { sendMessage, onMessage } from "webext-bridge/content-script"
 import { getSettings } from "./utils/browser"
+import RedmineClient from "api/RedmineClient"
 import "../css/content.scss"
 
 const popupRef = createRef()
@@ -112,4 +113,26 @@ onMessage("openPopup", (message) => {
 
 onMessage("closePopup", (_message) => {
   closePopup()
+})
+
+onMessage("redmineTrack", async (message) => {
+  // Firefox: `content.fetch` sends the request as the page, including its session cookie
+  const pageFetch = globalThis.content?.fetch
+    ? (...args) => globalThis.content.fetch(...args)
+    : (...args) => globalThis.fetch(...args)
+
+  try {
+    const redmineClient = new RedmineClient({
+      baseUrl: window.location.origin,
+      fetchImpl: pageFetch,
+    })
+    await redmineClient.createTimeEntry(message.data)
+    return { ok: true }
+  } catch (err) {
+    console.error("MOCOAPP_BROWSER_EXTENSION", err)
+    return {
+      ok: false,
+      error: err?.message || "Redmine-Zeitbuchung fehlgeschlagen.",
+    }
+  }
 })

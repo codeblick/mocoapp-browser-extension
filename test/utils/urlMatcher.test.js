@@ -324,6 +324,26 @@ describe("utils", () => {
         expect(enhancedService.taskId).toBe(undefined)
       })
 
+      it("matches FNZ redmine issues including note anchors", () => {
+        const document = {
+          querySelector: jest.fn().mockReturnValue({ textContent: " Test Ticket " }),
+          querySelectorAll: jest.fn().mockReturnValue([]),
+        }
+        for (const url of [
+          "https://redmine-fnz.cob-staging.de/issues/16909",
+          "https://redmine-fnz.cob-staging.de/issues/16909?tab=history",
+          "https://redmine-fnz.cob-staging.de/issues/16909#note-3",
+        ]) {
+          const enhancedService = createEnhancer(document)(matcher(url))
+          expect(enhancedService.name).toEqual("redmine")
+          expect(enhancedService.id).toEqual("16909")
+          expect(enhancedService.description).toEqual("16909: Test Ticket")
+        }
+        expect(matcher("https://redmine-fnz.cob-staging.de/issues/16909/time_entries/new")).toBe(
+          undefined,
+        )
+      })
+
       it("should use id as service.id when customId is undefined for clickup", () => {
         const document = {
           querySelector: jest.fn().mockReturnValue({ textContent: "" }),
